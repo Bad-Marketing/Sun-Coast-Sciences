@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sun Coast Sciences — Performance Scoreboard</title>
+<link rel="icon" href="favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0F1B2A; --navy2:#1B2D45; --paper:#F5F3EE; --sand:#EDEAE1; --white:#FFFFFF;
+    --ink:#16191E; --bone:#F2F4F6; --muted:#57606C; --dim:#9AA3AE; --line:#D6D1C2;
+    --orange:#F67A1C; --soft:#FDEEDF; --blue:#1273C8; --pale:#E8F1FA; --lime:#C6F432;
+    --good:#3FAE6A; --warn:#D9A62E; --bad:#E5484D;
+    --good-ink:#1E6B3F; --warn-ink:#7A5A0C; --bad-ink:#A3262A;
+    --font-display:Gabarito,"Arial Black",sans-serif;
+    --font-body:Figtree,Arial,sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+    --radius:20px; --pill:999px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;scroll-padding-top:70px;}
+  body{font-family:var(--font-body);background:var(--paper);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--navy);border-bottom:1px solid rgba(242,244,246,.12);height:60px;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;}
+  .nav-brand{font-family:var(--font-display);font-size:1.2rem;font-weight:800;color:var(--bone);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap;}
+  .nav-brand span{color:var(--orange);}
+  .nav-links{display:flex;align-items:center;}
+  .nav-links a{padding:0 .6rem;line-height:60px;font-family:var(--font-mono);font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-decoration:none;transition:color .2s;white-space:nowrap;}
+  .nav-links a:hover{color:var(--orange);}
+  .hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:4px;width:44px;height:44px;align-items:center;}
+  .hamburger span{display:block;width:22px;height:2px;background:var(--bone);}
+  .nav-mobile{display:none;position:fixed;top:60px;left:0;right:0;z-index:99;background:var(--navy);border-bottom:1px solid rgba(242,244,246,.12);max-height:calc(100vh - 60px);overflow-y:auto;}
+  .nav-mobile.open{display:block;}
+  .nav-mobile a{display:block;padding:.9rem 1.5rem;font-family:var(--font-mono);font-size:.78rem;font-weight:600;letter-spacing:.08em;color:var(--dim);text-decoration:none;text-transform:uppercase;border-bottom:1px solid rgba(242,244,246,.08);}
+  .nav-mobile a:hover{color:var(--orange);}
+
+  /* HERO */
+  #hero{background:var(--navy);color:var(--bone);padding:8rem 2rem 4rem;}
+  .hero-inner{max-width:1200px;margin:0 auto;}
+  .hero-eyebrow{font-family:var(--font-mono);font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--bone);margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem;}
+  .hero-eyebrow::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--blue);flex-shrink:0;box-shadow:0 0 0 4px rgba(18,115,200,.25);}
+  .hero-title{font-family:var(--font-display);font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.05em;}
+  .hero-title .line-main{font-size:clamp(2.6rem,7vw,5.6rem);color:var(--bone);display:block;}
+  .hero-title .line-accent{font-size:clamp(1.6rem,4vw,3.1rem);color:var(--lime);display:block;margin-top:.8rem;letter-spacing:-.04em;}
+  .hero-rule{width:100%;height:2px;background:var(--orange);margin:2rem 0 1.5rem;}
+  .hero-desc{font-size:1.08rem;line-height:1.65;color:var(--bone);max-width:68ch;margin-bottom:2rem;}
+  .stat-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+  .stat{background:var(--navy2);border:1px solid rgba(242,244,246,.12);border-radius:var(--radius);padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:.55rem;}
+  .stat-lbl{font-family:var(--font-mono);font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);}
+  .stat-val{font-family:var(--font-display);font-size:1.5rem;font-weight:800;letter-spacing:-.03em;color:var(--bone);line-height:1.15;}
+  select.overall-select{width:100%;padding:.7rem 1rem;border-radius:var(--pill);font-family:var(--font-body);font-weight:700;font-size:.95rem;cursor:pointer;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;border:1.5px solid rgba(242,244,246,.25);background:transparent;color:var(--bone);}
+  select.overall-select option{color:var(--ink);background:var(--white);}
+  select.overall-select.ov-on-track{border-color:var(--good);background:rgba(63,174,106,.18);}
+  select.overall-select.ov-at-risk{border-color:var(--warn);background:rgba(217,166,46,.18);}
+  select.overall-select.ov-off-track{border-color:var(--bad);background:rgba(229,72,77,.18);}
+  .hero-key{margin-top:1.5rem;font-family:var(--font-mono);font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);line-height:1.8;}
+  .hero-key b{color:var(--bone);font-weight:600;}
+
+  /* CONNECTION BANNER */
+  .conn-banner{display:none;max-width:1200px;margin:1.5rem auto 0;padding:0 3rem;}
+  .conn-banner.show{display:block;}
+  .conn-banner-inner{background:var(--soft);border:1px solid rgba(246,122,28,.35);border-left:4px solid var(--orange);border-radius:12px;padding:.9rem 1.2rem;font-size:.95rem;line-height:1.5;color:var(--ink);}
+
+  /* SECTIONS */
+  .content{max-width:1200px;margin:0 auto;padding:0 3rem;}
+  .section{padding:4rem 0 1rem;}
+  .section-header{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:1.15rem 1.6rem;margin-bottom:1.5rem;}
+  .section-title{font-family:var(--font-display);font-size:1.75rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--ink);text-transform:uppercase;}
+  .section-title .accent{color:var(--orange);}
+  .section-answers{margin-top:.6rem;font-family:var(--font-mono);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);line-height:1.6;}
+  .section.primary .section-header{border-left:6px solid var(--orange);padding:1.6rem 1.8rem;}
+  .section.primary .section-title{font-size:2.3rem;}
+  .subgroup-title{display:flex;align-items:center;gap:.75rem;font-family:var(--font-display);font-size:1.12rem;font-weight:800;line-height:1.3;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:12px;padding:.75rem 1.1rem;margin:2rem 0 .9rem;}
+  .subgroup-title::before{content:'';flex-shrink:0;width:10px;height:10px;border-radius:3px;background:var(--orange);}
+  .metric-list{display:flex;flex-direction:column;gap:.9rem;}
+
+  /* METRIC CARD */
+  .m-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.25rem 1.25rem;}
+  .m-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.9rem;}
+  .m-name{font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--ink);line-height:1.3;}
+  .m-note{font-size:.88rem;font-style:italic;color:var(--muted);margin-top:.2rem;line-height:1.45;}
+  .tk-card-controls{display:flex;align-items:center;gap:.5rem;flex-shrink:0;}
+  .tk-icon-btn{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:8px;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0;transition:all .15s;}
+  .tk-icon-btn:hover{border-color:var(--orange);color:var(--orange);}
+  .tk-icon-btn.has-comments{color:var(--ink);}
+  .tk-badge{position:absolute;top:-7px;right:-7px;background:var(--orange);color:var(--navy);font-size:.62rem;font-weight:700;border-radius:8px;min-width:16px;height:16px;padding:0 3px;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .tk-status-label{font-family:var(--font-mono);font-size:.66rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.45rem;display:block;}
+  .m-status{margin-bottom:1.1rem;}
+  select.tk-status-select{width:100%;display:block;text-align:center;text-align-last:center;-moz-text-align-last:center;padding:.65rem 1rem;border:1px solid transparent;border-radius:var(--pill);font-family:var(--font-body);font-weight:700;font-size:.9rem;cursor:pointer;appearance:none;-webkit-appearance:none;}
+  .tk-status-select.status-not-yet-tracking{background:var(--sand);color:var(--muted);border-color:var(--line);}
+  .tk-status-select.status-improving{background:rgba(63,174,106,.12);color:var(--good-ink);border-color:rgba(63,174,106,.55);}
+  .tk-status-select.status-stable{background:rgba(217,166,46,.14);color:var(--warn-ink);border-color:rgba(217,166,46,.6);}
+  .tk-status-select.status-declining{background:rgba(229,72,77,.1);color:var(--bad-ink);border-color:rgba(229,72,77,.55);}
+
+  .month-row,.month-edit-row{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:.6rem;}
+  .month-cell{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.3rem;min-width:0;}
+  .month-cell.baseline{background:var(--white);border:1.5px dashed var(--navy2);}
+  .month-lbl{font-family:var(--font-mono);font-size:.64rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+  .month-cell.baseline .month-lbl{color:var(--navy);}
+  .month-val{font-family:var(--font-display);font-size:1.3rem;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.2;word-break:break-word;}
+  .month-val.empty{font-family:var(--font-body);font-size:.85rem;font-weight:500;font-style:italic;color:var(--muted);letter-spacing:0;}
+  .base-period{font-family:var(--font-mono);font-size:.62rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.45;}
+  .base-period.empty{font-style:italic;text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:.78rem;}
+  .base-tag{display:inline-block;margin-left:.35rem;padding:.05rem .4rem;border-radius:6px;background:var(--navy);color:var(--bone);font-size:.56rem;letter-spacing:.12em;vertical-align:1px;}
+  .base-lock{font-family:var(--font-mono);font-size:.58rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--navy2);}
+  .deltas{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.1rem;}
+  .month-delta{display:inline-flex;align-items:center;gap:.3rem;font-family:var(--font-mono);font-size:.64rem;font-weight:600;letter-spacing:.04em;padding:.15rem .45rem;border-radius:6px;white-space:nowrap;border:1px solid transparent;}
+  .month-delta .dk{font-weight:500;letter-spacing:.1em;text-transform:uppercase;opacity:.8;}
+  .month-delta.up{background:rgba(63,174,106,.12);color:var(--good-ink);border-color:rgba(63,174,106,.4);}
+  .month-delta.down{background:rgba(229,72,77,.1);color:var(--bad-ink);border-color:rgba(229,72,77,.4);}
+  .month-delta.flat{background:rgba(217,166,46,.14);color:var(--warn-ink);border-color:rgba(217,166,46,.45);}
+  .month-delta.neutral{background:var(--sand);color:var(--muted);border-color:var(--line);}
+
+  .month-edit-row{display:none;}
+  .m-card.editing .month-row{display:none;}
+  .m-card.editing .month-edit-row{display:grid;}
+  .edit-cell{display:flex;flex-direction:column;gap:.35rem;min-width:0;}
+  .edit-cell input{width:100%;padding:.55rem .65rem;border:1.5px solid var(--orange);border-radius:8px;font-family:var(--font-body);font-size:.95rem;outline:none;background:var(--white);color:var(--ink);}
+  .edit-cell input:disabled{border-color:var(--line);background:var(--sand);color:var(--muted);}
+  .edit-cell input.period{font-size:.82rem;}
+  .base-unlock{align-self:flex-start;background:transparent;border:1px solid var(--line);border-radius:var(--pill);padding:.25rem .7rem;font-family:var(--font-mono);font-size:.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);cursor:pointer;}
+  .base-unlock:hover{border-color:var(--orange);color:var(--orange);}
+  .tk-edit-actions{display:none;gap:.5rem;margin-top:.8rem;}
+  .m-card.editing .tk-edit-actions{display:flex;}
+  .tk-edit-save{background:var(--orange);color:var(--navy);border:none;border-radius:var(--pill);padding:.5rem 1.15rem;min-height:40px;font-family:var(--font-body);font-size:.85rem;font-weight:700;cursor:pointer;}
+  .tk-edit-save:hover{background:var(--ink);color:var(--white);}
+  .tk-edit-save:disabled{opacity:.5;cursor:default;}
+  .tk-edit-cancel{background:transparent;color:var(--muted);border:1.5px solid var(--line);border-radius:var(--pill);padding:.5rem 1.15rem;min-height:40px;font-family:var(--font-body);font-size:.85rem;font-weight:600;cursor:pointer;}
+  .tk-edit-cancel:hover{border-color:var(--orange);color:var(--orange);}
+
+  .tk-comment-panel{display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);}
+  .tk-comment-panel.open{display:block;}
+  .tk-comment-thread{margin-bottom:.75rem;display:flex;flex-direction:column;gap:.6rem;}
+  .tk-comment-item{border-left:3px solid var(--orange);border-radius:0 8px 8px 0;padding:.6rem .85rem;background:var(--paper);}
+  .tk-comment-item-header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.25rem;margin-bottom:.25rem;}
+  .tk-comment-item-name{font-family:var(--font-display);font-weight:700;font-size:.9rem;color:var(--ink);}
+  .tk-comment-item-time{font-size:.72rem;color:var(--muted);}
+  .tk-comment-item-text{font-size:.9rem;line-height:1.55;color:var(--ink);margin:0;white-space:pre-wrap;}
+  .tk-no-comments{font-size:.86rem;color:var(--muted);font-style:italic;margin-bottom:.75rem;}
+  .tk-comment-form textarea{width:100%;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;font-family:var(--font-body);font-size:.9rem;resize:vertical;outline:none;background:var(--white);color:var(--ink);display:block;margin-bottom:.5rem;min-height:52px;}
+  .tk-comment-form textarea:focus,.tk-comment-form input[type=text]:focus{border-color:var(--orange);}
+  .tk-comment-form-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
+  .tk-comment-form input[type=text]{flex:1;min-width:130px;padding:.5rem .6rem;border:1px solid var(--line);border-radius:8px;font-family:var(--font-body);font-size:.9rem;outline:none;background:var(--white);color:var(--ink);}
+  .tk-comment-post-btn{background:var(--orange);color:var(--navy);border:none;border-radius:var(--pill);padding:.55rem 1.15rem;min-height:40px;font-family:var(--font-body);font-size:.85rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .tk-comment-post-btn:hover{background:var(--ink);color:var(--white);}
+  .tk-comment-post-btn:disabled{opacity:.5;cursor:default;}
+  .tk-comment-status{font-size:.78rem;color:var(--muted);margin-top:.3rem;}
+
+  /* FOOTER */
+  footer{background:var(--navy);padding:4.5rem 3rem;display:flex;justify-content:center;align-items:center;margin-top:4rem;}
+  .ftr-mark{width:218px;max-width:70%;height:auto;margin:0 auto 1.5rem;display:block;}
+  .footer-claim{font-family:var(--font-display);font-size:clamp(1.5rem,4vw,2.4rem);font-weight:900;text-transform:uppercase;letter-spacing:-.04em;color:var(--bone);margin-bottom:.7rem;}
+  .footer-label{font-family:var(--font-mono);font-size:.74rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);}
+
+  /* RESPONSIVE */
+  @media(max-width:1180px){
+    .nav-links{display:none;}
+    .hamburger{display:flex;}
+  }
+  @media(max-width:900px){
+    .content{padding:0 1.4rem;}
+    .conn-banner{padding:0 1.4rem;}
+    nav{padding:0 1.4rem;}
+    #hero{padding:6.5rem 1.4rem 3rem;}
+    footer{padding:3rem 1.4rem;}
+    .stat-bar{grid-template-columns:1fr;}
+    .section-title{font-size:1.3rem;}
+    .section.primary .section-title{font-size:1.6rem;}
+    .section-header{padding:1rem 1.15rem;}
+    .section.primary .section-header{padding:1.2rem 1.3rem;}
+  }
+  @media(max-width:860px){
+    .month-row,.month-edit-row,.m-card.editing .month-edit-row{grid-template-columns:1fr;}
+  }
+  @media(max-width:600px){
+    .nav-brand{font-size:1rem;}
+    .m-top{flex-direction:column;gap:.7rem;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Sun Coast Sciences <span>Scoreboard</span></div>
+  <div class="nav-links" id="navLinks"></div>
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+<div class="nav-mobile" id="navMobile"></div>
+
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">For The Record (FTR)</div>
+    <div class="hero-title">
+      <span class="line-main">Sun Coast Sciences</span>
+      <span class="line-accent">Performance Scoreboard</span>
+    </div>
+    <div class="hero-rule"></div>
+    <p class="hero-desc">Tracking the Amazon Growth Strategy month by month.</p>
+    <div class="stat-bar">
+      <div class="stat"><span class="stat-lbl">Last Updated</span><span class="stat-val" id="lastUpdated">Loading…</span></div>
+      <div class="stat"><span class="stat-lbl">Tracking Window</span><span class="stat-val">Oct 2026 – Jan 2027</span></div>
+      <div class="stat"><span class="stat-lbl">Overall Status</span><select class="overall-select" id="overallStatus"></select></div>
+    </div>
+    <p class="hero-key"><b>MoM</b> = change vs previous month &nbsp;·&nbsp; <b>vs Base</b> = change vs fixed baseline &nbsp;·&nbsp; Shares and rates in percentage points (pp), sales, traffic and volume in %</p>
+  </div>
+</section>
+
+<div class="conn-banner" id="connBanner"><div class="conn-banner-inner">This page is not connected to the shared database right now. You are seeing the starting values only, and changes cannot be saved until the connection is restored.</div></div>
+
+<main id="scoreRoot"></main>
+
+<footer>
+  <div style="text-align:center;width:100%;">
+    <svg class="ftr-mark" viewBox="0 0 8215.72 788.72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FTR"><g fill="#F2F4F6"><path d="M162 244V401H441V244ZM213 0H51V681H489V524H152L213 595Z" transform="translate(-10.14 734.86) scale(1 -1)"/><path d="M18 340Q18 418 43.0 482.5Q68 547 114.5 594.5Q161 642 225.5 668.0Q290 694 367 694Q444 694 508.5 668.0Q573 642 620.0 594.5Q667 547 692.0 482.5Q717 418 717 340Q717 263 692.0 198.0Q667 133 620.0 85.5Q573 38 508.5 12.5Q444 -13 367 -13Q290 -13 225.5 12.5Q161 38 114.5 85.5Q68 133 43.0 198.0Q18 263 18 340ZM183 340Q183 280 206.5 236.5Q230 193 272.0 170.0Q314 147 367 147Q422 147 463.0 170.0Q504 193 528.0 237.0Q552 281 552 341Q552 401 528.0 444.0Q504 487 463.0 510.5Q422 534 367 534Q314 534 272.0 510.5Q230 487 206.5 443.5Q183 400 183 340Z" transform="translate(500.86 734.86) scale(1 -1)"/><path d="M51 0V681H303Q377 681 436.0 652.5Q495 624 530.0 569.5Q565 515 565 438Q565 360 530.0 306.0Q495 252 436.0 224.0Q377 196 303 196H176V352H294Q345 352 372.5 374.0Q400 396 400 438Q400 480 372.5 502.0Q345 524 294 524H175L213 559V0ZM395 0 255 275H432L572 0Z" transform="translate(1234.86 734.86) scale(1 -1)"/><path d="M207 0V614H370V0ZM9 524V681H570V524Z" transform="translate(2087.86 734.86) scale(1 -1)"/><path d="M457 0V681H620V0ZM51 0V681H213V0ZM156 255V412H513V255Z" transform="translate(2667.86 734.86) scale(1 -1)"/><path d="M155 264V418H437V264ZM152 527 213 595V80L147 155H491V0H51V681H491V527Z" transform="translate(3338.86 734.86) scale(1 -1)"/><path d="M51 0V681H303Q377 681 436.0 652.5Q495 624 530.0 569.5Q565 515 565 438Q565 360 530.0 306.0Q495 252 436.0 224.0Q377 196 303 196H176V352H294Q345 352 372.5 374.0Q400 396 400 438Q400 480 372.5 502.0Q345 524 294 524H175L213 559V0ZM395 0 255 275H432L572 0Z" transform="translate(4127.86 734.86) scale(1 -1)"/><path d="M155 264V418H437V264ZM152 527 213 595V80L147 155H491V0H51V681H491V527Z" transform="translate(4720.86 734.86) scale(1 -1)"/><path d="M365 -13Q258 -13 180.0 32.0Q102 77 60.0 156.5Q18 236 18 340Q18 418 43.0 482.5Q68 547 114.0 594.5Q160 642 224.0 667.5Q288 693 365 693Q485 693 564.0 639.5Q643 586 681 484L536 425Q507 481 466.0 508.5Q425 536 365 536Q312 536 271.0 512.0Q230 488 206.5 444.0Q183 400 183 340Q183 280 206.5 236.0Q230 192 271.0 168.5Q312 145 365 145Q425 145 466.0 172.0Q507 199 536 255L681 196Q643 94 564.0 40.5Q485 -13 365 -13Z" transform="translate(5249.86 734.86) scale(1 -1)"/><path d="M18 340Q18 418 43.0 482.5Q68 547 114.5 594.5Q161 642 225.5 668.0Q290 694 367 694Q444 694 508.5 668.0Q573 642 620.0 594.5Q667 547 692.0 482.5Q717 418 717 340Q717 263 692.0 198.0Q667 133 620.0 85.5Q573 38 508.5 12.5Q444 -13 367 -13Q290 -13 225.5 12.5Q161 38 114.5 85.5Q68 133 43.0 198.0Q18 263 18 340ZM183 340Q183 280 206.5 236.5Q230 193 272.0 170.0Q314 147 367 147Q422 147 463.0 170.0Q504 193 528.0 237.0Q552 281 552 341Q552 401 528.0 444.0Q504 487 463.0 510.5Q422 534 367 534Q314 534 272.0 510.5Q230 487 206.5 443.5Q183 400 183 340Z" transform="translate(5940.86 734.86) scale(1 -1)"/><path d="M51 0V681H303Q377 681 436.0 652.5Q495 624 530.0 569.5Q565 515 565 438Q565 360 530.0 306.0Q495 252 436.0 224.0Q377 196 303 196H176V352H294Q345 352 372.5 374.0Q400 396 400 438Q400 480 372.5 502.0Q345 524 294 524H175L213 559V0ZM395 0 255 275H432L572 0Z" transform="translate(6674.86 734.86) scale(1 -1)"/><path d="M51 0V681H294Q402 681 479.0 640.5Q556 600 597.0 524.0Q638 448 638 341Q638 233 596.5 157.0Q555 81 478.0 40.5Q401 0 293 0ZM213 90 146 157H282Q340 157 382.5 175.5Q425 194 448.5 235.0Q472 276 472 341Q472 405 449.0 445.5Q426 486 383.5 505.0Q341 524 283 524H139L213 569Z" transform="translate(7267.86 734.86) scale(1 -1)"/></g><g fill="#F67A1C"><path d="M142 -12Q113 -12 88.0 3.0Q63 18 48.5 43.0Q34 68 34 97Q34 127 48.5 151.5Q63 176 88.0 191.0Q113 206 142 206Q174 206 198.5 191.0Q223 176 237.5 151.5Q252 127 252 97Q252 68 237.5 43.0Q223 18 198.5 3.0Q174 -12 142 -12ZM142 300Q113 300 88.0 315.0Q63 330 48.5 355.0Q34 380 34 409Q34 439 48.5 463.5Q63 488 88.0 503.0Q113 518 142 518Q174 518 198.5 503.0Q223 488 237.5 463.5Q252 439 252 409Q252 380 237.5 355.0Q223 330 198.5 315.0Q174 300 142 300Z" transform="translate(7922.86 734.86) scale(1 -1)"/></g></svg>
+    <div class="footer-claim">Your brand. Our Amazon team.</div>
+    <div class="footer-label">Amazon growth for established DTC &amp; CPG brands</div>
+  </div>
+</footer>
+
+<script>
+  function toggleMenu(){ document.getElementById('navMobile').classList.toggle('open'); }
+
+  /* ============================================================
+     SUPABASE — shared FTR project (same as the Sun Coast Sciences
+     Amazon Growth Strategy site). Own DOC_PREFIX so scoreboard events
+     never collide with the strategy site's comments or roadmap.
+     ============================================================ */
+  const SUPABASE_URL='https://zbcqdcwibbuyfmytfngn.supabase.co';
+  const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiY3FkY3dpYmJ1eWZteXRmbmduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyOTgyNTEsImV4cCI6MjA5Nzg3NDI1MX0.gXJna_dG08OVNyQy6VyakhJ7ays93ibLlWCDrS6W1RM';
+  const DOC_PREFIX='sun-coast-sciences-scoreboard-2026';
+
+  /* Tracking months (standard structure). Baselines from October 2026 data sit in the Oct 2026 card; baselines from other periods get their own Baseline card. */
+  const MONTHS=[
+    {key:'m2026_10',label:'Oct 2026'},
+    {key:'m2026_11',label:'Nov 2026'},
+    {key:'m2026_12',label:'Dec 2026'},
+    {key:'m2027_01',label:'Jan 2027'}
+  ];
+
+  /* unit: currency | count | pct (share/rate → pp comparisons) | rating (ordinal text)
+     dir:  up (higher is better) | down (lower is better) | context (no automatic good/bad)
+     base/period: only the baseline values explicitly provided for this scoreboard. */
+  const SECTIONS=[
+    {key:'business',num:1,nav:'Business',title:'Overall Business Performance',primary:true,
+     answers:'Is the business growing? · Is growth efficient?',
+     groups:[{metrics:[
+       {id:'total-sales',label:'Total sales',unit:'currency',dir:'up',base:'~$794K',period:'October 2026'},
+       {id:'units',label:'Units sold',unit:'count',dir:'up'},
+       {id:'sessions',label:'Sessions',unit:'count',dir:'up'},
+       {id:'cvr',label:'CVR',unit:'pct',dir:'up'},
+       {id:'ppc-spend',label:'PPC spend',unit:'currency',dir:'context',note:'Read alongside total sales and TACOS.'},
+       {id:'tacos',label:'TACOS',unit:'pct',dir:'down'}
+     ]}]},
+    {key:'branded',num:2,nav:'Branded Search',title:'Branded Search Capture & Protection',
+     answers:'Are we capturing more of the demand the brand generates? · Are competitors intercepting less of it?',
+     groups:[
+      {title:'Sun Coast Sciences',metrics:[
+        {id:'scs-volume',label:'Search volume',unit:'count',dir:'context',note:'Read click and purchase share alongside search volume.'},
+        {id:'scs-click',label:'Click share',unit:'pct',dir:'up',base:'77%',period:'October 2026 · SQP'},
+        {id:'scs-purchase',label:'Purchase share',unit:'pct',dir:'up',base:'87%',period:'October 2026 · SQP'},
+        {id:'scs-imp',label:'PPC search term impression share',unit:'pct',dir:'up'}
+      ]},
+      {title:'Total Package Serum (TPS)',metrics:[
+        {id:'tps-volume',label:'Search volume',unit:'count',dir:'context'},
+        {id:'tps-click',label:'Click share',unit:'pct',dir:'up',base:'71.4%',period:'October 2026 · SQP'},
+        {id:'tps-purchase',label:'Purchase share',unit:'pct',dir:'up',base:'81.7%',period:'October 2026 · SQP'},
+        {id:'tps-imp',label:'PPC search term impression share',unit:'pct',dir:'up'},
+        {id:'tps-exact-purchase',label:'Purchase share · exact search term "total package serum"',unit:'pct',dir:'up',base:'79.5%',period:'October 2026 · SQP'},
+        {id:'tps-exact-imp',label:'PPC impression share · "total package serum"',unit:'pct',dir:'up',base:'25.7%',period:'60 days pre-strategy'}
+      ]},
+      {title:'RejuvaLush',metrics:[
+        {id:'rj-volume',label:'Search volume',unit:'count',dir:'context'},
+        {id:'rj-click',label:'Click share',unit:'pct',dir:'up',base:'71.3%',period:'October 2026 · SQP'},
+        {id:'rj-purchase',label:'Purchase share',unit:'pct',dir:'up',base:'82.8%',period:'October 2026 · SQP'},
+        {id:'rj-imp',label:'PPC search term impression share',unit:'pct',dir:'up'},
+        {id:'rj-term-imp',label:'PPC impression share · "rejuvalush hair growth shampoo"',unit:'pct',dir:'up',base:'17.8%',period:'60 days pre-strategy'}
+      ]}
+     ]},
+    {key:'hero',num:3,nav:'Hero Listings',title:'Hero Listing Performance',
+     answers:'Are the hero listings winning more clicks? · Are they converting more shoppers?',
+     groups:[
+      {title:'Total Package Serum (TPS)',metrics:[
+        {id:'tps-sales',label:'Sales',unit:'currency',dir:'up'},
+        {id:'tps-sessions',label:'Sessions',unit:'count',dir:'up'},
+        {id:'tps-cvr',label:'CVR',unit:'pct',dir:'up'},
+        {id:'tps-ctr',label:'Search CTR',unit:'pct',dir:'up'}
+      ]},
+      {title:'RejuvaLush',metrics:[
+        {id:'rj-sales',label:'Sales',unit:'currency',dir:'up'},
+        {id:'rj-sessions',label:'Sessions',unit:'count',dir:'up'},
+        {id:'rj-cvr',label:'CVR',unit:'pct',dir:'up'},
+        {id:'rj-ctr',label:'Search CTR',unit:'pct',dir:'up'}
+      ]}
+     ]},
+    {key:'store',num:4,nav:'Brand Store',title:'Brand Store Performance',
+     answers:'Is the Store attracting and converting more shoppers? · Is it guiding them into the wider range?',
+     groups:[{metrics:[
+       {id:'store-visitors',label:'Store visitors',unit:'count',dir:'up',base:'~4,000',period:'30 days reviewed during strategy development'},
+       {id:'store-sales',label:'Store attributed sales',unit:'currency',dir:'up',base:'~$31K',period:'30 days reviewed during strategy development'},
+       {id:'store-nts',label:'New-to-Store visitor share',unit:'pct',dir:'context',base:'71%',period:'Pre-strategy'},
+       {id:'store-rating',label:'Store quality rating',unit:'rating',dir:'up',base:'Medium',period:'Pre-strategy'}
+     ]}]},
+    {key:'bundles',num:5,nav:'Bundles',title:'Bundles & Cross-Selling',
+     answers:'Is the wider catalog growing? · Are customers buying beyond the hero products?',
+     groups:[{metrics:[
+       {id:'bundle-count',label:'Number of active bundles',unit:'count',dir:'up',base:'0',period:'Pre-strategy'},
+       {id:'bundle-sales',label:'Bundle sales',unit:'currency',dir:'up',base:'$0',period:'Pre-strategy'},
+       {id:'bundle-units',label:'Bundle units sold',unit:'count',dir:'up',base:'0',period:'Pre-strategy'},
+       {id:'nonhero-sales',label:'Non-hero product sales',unit:'currency',dir:'up'},
+       {id:'nonhero-share',label:'Non-hero product share of total revenue',unit:'pct',dir:'up',base:'~10%',period:'Pre-strategy'},
+       {id:'hero-share',label:'Hero product share of total revenue',unit:'pct',dir:'context',base:'~90%',period:'Pre-strategy',note:'Read alongside non-hero share and total sales.'}
+     ]}]},
+    {key:'retention',num:6,nav:'Retention',title:'Customer Retention & Subscribe & Save',
+     answers:'Are more customers subscribing and coming back? · Are Brand Tailored Promotions driving repeat orders?',
+     groups:[
+      {title:'Subscribe & Save',metrics:[
+        {id:'ss-total',label:'Total active subscriptions',unit:'count',dir:'up',base:'4,448',period:'Early November 2026'},
+        {id:'ss-tps',label:'Active subscriptions · TPS',unit:'count',dir:'up'},
+        {id:'ss-rj',label:'Active subscriptions · RejuvaLush',unit:'count',dir:'up'},
+        {id:'ss-sales',label:'S&S sales',unit:'currency',dir:'up'},
+        {id:'ss-share',label:'S&S share of total sales',unit:'pct',dir:'up'},
+        {id:'repeat-rate',label:'Repeat purchase rate',unit:'pct',dir:'up'},
+        {id:'rj-ss-discount',label:'RejuvaLush seller-funded S&S discount',unit:'pct',dir:'context',base:'0%',period:'Pre-strategy',note:'Planned increase to 10%.'}
+      ]},
+      {title:'Brand Tailored Promotions · Abandoned Cart',metrics:[
+        {id:'btp-ac-orders',label:'Orders',unit:'count',dir:'up'},
+        {id:'btp-ac-sales',label:'Sales',unit:'currency',dir:'up'}
+      ]},
+      {title:'Brand Tailored Promotions · Promising Customer',metrics:[
+        {id:'btp-pc-orders',label:'Orders',unit:'count',dir:'up'},
+        {id:'btp-pc-sales',label:'Sales',unit:'currency',dir:'up'}
+      ]},
+      {title:'Brand Tailored Promotions · Top-Tier Customer',metrics:[
+        {id:'btp-tt-orders',label:'Orders',unit:'count',dir:'up'},
+        {id:'btp-tt-sales',label:'Sales',unit:'currency',dir:'up'}
+      ]}
+     ]},
+    {key:'creators',num:7,nav:'Creators',title:'Creator Connections',
+     answers:'Are creators reaching new customers? · Is it efficient?',
+     groups:[{metrics:[
+       {id:'cc-submissions',label:'Content submissions',unit:'count',dir:'up'},
+       {id:'cc-clicks',label:'Clicks',unit:'count',dir:'up'},
+       {id:'cc-orders',label:'Orders',unit:'count',dir:'up'},
+       {id:'cc-sales',label:'Sales',unit:'currency',dir:'up'},
+       {id:'cc-commission',label:'Commission spend',unit:'currency',dir:'context',note:'Read alongside sales and ACOS.'},
+       {id:'cc-acos',label:'ACOS',unit:'pct',dir:'down'}
+     ]}]},
+    {key:'advertising',num:8,nav:'Advertising',title:'Advertising Performance',
+     answers:'Are we protecting branded demand without paying for organic sales? · Are non-branded tests efficient?',
+     groups:[
+      {title:'Branded PPC',metrics:[
+        {id:'br-spend',label:'Branded PPC spend',unit:'currency',dir:'context',note:'Read alongside branded sales, ACOS and total sales.'},
+        {id:'br-sales',label:'Branded PPC sales',unit:'currency',dir:'up'},
+        {id:'br-acos',label:'Branded PPC ACOS',unit:'pct',dir:'down'}
+      ]},
+      {title:'Non-branded PPC',metrics:[
+        {id:'nb-spend',label:'Non-branded PPC spend',unit:'currency',dir:'context',note:'Read alongside non-branded sales and ACOS.'},
+        {id:'nb-sales',label:'Non-branded PPC sales',unit:'currency',dir:'up'},
+        {id:'nb-acos',label:'Non-branded PPC ACOS',unit:'pct',dir:'down'}
+      ]},
+      {title:'Sponsored Products',metrics:[
+        {id:'sp-acos',label:'Sponsored Products ACOS',unit:'pct',dir:'down',base:'15.9%',period:'60 days pre-strategy'}
+      ]}
+     ]}
+  ];
+
+  const STATUS_OPTIONS=['Not Yet Tracking','Improving','Stable','Declining'];
+  const OVERALL_OPTIONS=['Not Yet Assessed','On Track','At Risk','Off Track'];
+  let ALL_EVENTS=[];
+  let CONNECTED=true;
+  let LOADED=false;
+
+  /* ---------- data layer (event-sourced, append-only) ---------- */
+  async function fetchEvents(){
+    try{
+      const r=await fetch(`${SUPABASE_URL}/rest/v1/comments?section_id=like.${DOC_PREFIX}~*&order=created_at.asc`,
+        {headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
+      if(!r.ok) throw new Error('fetch failed');
+      return await r.json();
+    }catch(e){ console.error(e); return null; }
+  }
+
+  async function pushEvent(sectionKey,itemId,author,payload){
+    const section_id=`${DOC_PREFIX}~${sectionKey}~${itemId}`;
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/comments`,{
+      method:'POST',
+      headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,
+               'Content-Type':'application/json','Prefer':'return=representation'},
+      body:JSON.stringify({section_id,name:author||'Team',body:JSON.stringify(payload)})
+    });
+    if(!r.ok) throw new Error('save failed');
+    return await r.json();
+  }
+
+  function buildState(events,sectionKey,seedItems){
+    const items={};
+    seedItems.forEach(s=>{ items[s.id]={id:s.id,fields:{...s.fields},status:s.status||'Not Yet Tracking',comments:[]}; });
+    (events||[]).forEach(ev=>{
+      const parts=String(ev.section_id||'').split('~');
+      if(parts[1]!==sectionKey) return;
+      const itemId=parts[2];
+      let payload; try{ payload=JSON.parse(ev.body); }catch(e){ return; }
+      if(!items[itemId]) items[itemId]={id:itemId,fields:{},status:'Not Yet Tracking',comments:[]};
+      if(payload.op==='upsert') items[itemId].fields={...items[itemId].fields,...(payload.fields||{})};
+      else if(payload.op==='status') items[itemId].status=payload.status;
+      else if(payload.op==='comment') items[itemId].comments.push({name:ev.name,body:payload.text,created_at:ev.created_at});
+    });
+    return items;
+  }
+
+  /* ---------- helpers ---------- */
+  function escHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function isBlank(v){ return v==null || String(v).trim()===''; }
+  function formatDate(iso){
+    const d=new Date(iso);
+    return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  }
+  function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+
+  function parseNum(raw){
+    if(isBlank(raw)) return NaN;
+    let s=String(raw).trim().toLowerCase();
+    if(/^n\s*\/?\s*a$/.test(s)) return NaN;
+    s=s.replace(/[~≈$€£,\s%]/g,'').replace(/pp$/,'');
+    const m=s.match(/^([+-]?\d*\.?\d+)([kmb])?$/);
+    if(!m) return NaN;
+    let n=parseFloat(m[1]);
+    if(m[2]==='k') n*=1e3; else if(m[2]==='m') n*=1e6; else if(m[2]==='b') n*=1e9;
+    return n;
+  }
+  const RATING_RANK={'very low':0,'poor':1,'low':1,'medium':2,'average':2,'high':3,'good':3,'very high':4,'excellent':4};
+  function parseRating(raw){ const k=String(raw||'').trim().toLowerCase(); return k in RATING_RANK?RATING_RANK[k]:NaN; }
+
+  /* Comparison badge. mode 'mom' (vs previous month) or 'base' (vs fixed baseline).
+     pct metrics → percentage-point change; currency/count → % change; rating → level change. */
+  function compareBadge(metric,prevRaw,curRaw,mode){
+    if(isBlank(prevRaw)||isBlank(curRaw)) return '';
+    const key=mode==='base'?'vs Base':mode==='both'?'MoM · vs Base':'MoM';
+    const isRating=metric.unit==='rating';
+    const prev=isRating?parseRating(prevRaw):parseNum(prevRaw);
+    const cur=isRating?parseRating(curRaw):parseNum(curRaw);
+    if(isNaN(prev)||isNaN(cur)){
+      const na=v=>/^n\s*\/?\s*a$/i.test(String(v).trim());
+      if(na(prevRaw)||na(curRaw)) return '';
+      if(String(prevRaw).trim().toLowerCase()===String(curRaw).trim().toLowerCase()) return '';
+      return `<span class="month-delta neutral"><span class="dk">${key}</span> changed</span>`;
+    }
+    const diff=cur-prev;
+    let mag;
+    if(isRating){ mag=Math.abs(diff)+(Math.abs(diff)===1?' level':' levels'); }
+    else if(metric.unit==='pct'){ mag=(Math.round(Math.abs(diff)*10)/10).toFixed(1)+' pp'; }
+    else if(prev!==0){ const p=Math.abs(diff/prev*100); mag=(p<10?p.toFixed(1):p.toFixed(0))+'%'; }
+    else { mag=diff===0?'0%':'from 0'; }
+    const arrow=diff>0?'▲':diff<0?'▼':'▬';
+    let cls='neutral';
+    if(diff===0) cls='neutral';
+    else if(metric.dir==='context') cls='flat';
+    else cls=((metric.dir==='up')?diff>0:diff<0)?'up':'down';
+    return `<span class="month-delta ${cls}"><span class="dk">${key}</span> ${arrow} ${mag}</span>`;
+  }
+
+  function statusClass(s){ return 'status-'+slug(s); }
+
+  const ICON_EDIT='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+  const ICON_COMMENT='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+
+  /* ---------- baseline model ----------
+     baseType 'month'    → baseline is October 2026 data: shown in the Oct 2026 card itself (field m2026_10)
+     baseType 'separate' → baseline from another reporting period: its own Baseline card (fields baseline / baselinePeriod)
+     baseType 'none'     → no established baseline: monthly cards only */
+  const BASE_MONTH='m2026_10';
+  function baseType(m){
+    if(isBlank(m.base)) return 'none';
+    return /^october 2026/i.test(String(m.period||'').trim())?'month':'separate';
+  }
+  function baseSource(m){ const s=String(m.period||'').replace(/^october 2026\s*·?\s*/i,'').trim(); return s; }
+
+  /* ---------- render ---------- */
+  function seedFor(section){
+    const seeds=[];
+    section.groups.forEach(g=>g.metrics.forEach(m=>{
+      const fields={};
+      const t=baseType(m);
+      if(t==='month') fields[BASE_MONTH]=m.base;
+      else if(t==='separate'){ fields.baseline=m.base; fields.baselinePeriod=m.period; }
+      seeds.push({id:m.id,fields});
+    }));
+    return seeds;
+  }
+
+  function colCount(metric){ return MONTHS.length+(baseType(metric)==='separate'?1:0); }
+
+  function monthRowHTML(metric,item){
+    const f=item.fields||{};
+    const t=baseType(metric);
+    const baseIdx=t==='month'?MONTHS.findIndex(mo=>mo.key===BASE_MONTH):-1;
+    let html='';
+    let base=null;
+    if(t==='separate'){
+      base=f.baseline;
+      html+=`<div class="month-cell baseline">
+        <span class="month-lbl">Baseline</span>
+        <span class="month-val">${escHtml(base)}</span>
+        ${isBlank(f.baselinePeriod)?'':`<span class="base-period">${escHtml(f.baselinePeriod)}</span>`}
+      </div>`;
+    }else if(t==='month'){
+      base=f[BASE_MONTH];
+    }
+    MONTHS.forEach((mo,i)=>{
+      const v=f[mo.key];
+      const isBase=i===baseIdx;
+      let badges='';
+      if(!isBase){
+        const prevIsBase=t==='month' && i-1===baseIdx;
+        if(prevIsBase){
+          badges=compareBadge(metric,f[MONTHS[i-1].key],v,'both');
+        }else{
+          const mom=i>0?compareBadge(metric,f[MONTHS[i-1].key],v,'mom'):'';
+          const vb=(t==='none' || (t==='month' && i<baseIdx))?'':compareBadge(metric,base,v,'base');
+          badges=mom+vb;
+        }
+      }
+      const src=isBase?baseSource(metric):'';
+      html+=`<div class="month-cell${isBase?' baseline':''}" data-month="${mo.key}">
+        <span class="month-lbl">${mo.label}${isBase?' <span class="base-tag">Baseline</span>':''}</span>
+        <span class="month-val ${isBlank(v)?'empty':''}">${isBlank(v)?'Not yet entered':escHtml(v)}</span>
+        ${isBase&&src?`<span class="base-period">${escHtml(src)}</span>`:''}
+        ${badges?`<div class="deltas">${badges}</div>`:''}
+      </div>`;
+    });
+    return html;
+  }
+
+  function monthEditHTML(metric,item){
+    const f=item.fields||{};
+    const t=baseType(metric);
+    let html='';
+    if(t==='separate'){
+      const locked=false;
+      html+=`<div class="edit-cell" data-role="base-cell">
+        <span class="month-lbl">Baseline</span>
+        <input type="text" data-field="baseline" value="${escHtml(f.baseline||'')}" placeholder="Baseline value" ${locked?'disabled':''}>
+        <input type="text" class="period" data-field="baselinePeriod" value="${escHtml(f.baselinePeriod||'')}" placeholder="Reporting period" ${locked?'disabled':''}>
+        ${locked?'<button type="button" class="base-unlock" data-role="base-unlock">Correct baseline</button>':''}
+      </div>`;
+    }
+    MONTHS.forEach(mo=>{
+      const isBase=t==='month' && mo.key===BASE_MONTH;
+      const locked=false;
+      html+=`<div class="edit-cell"${isBase?' data-role="base-cell"':''}>
+        <span class="month-lbl">${mo.label}${isBase?' <span class="base-tag">Baseline</span>':''}</span>
+        <input type="text" data-field="${mo.key}" value="${escHtml(f[mo.key]||'')}" placeholder="Value" ${locked?'disabled':''}>
+        ${locked?'<button type="button" class="base-unlock" data-role="base-unlock">Correct baseline</button>':''}
+      </div>`;
+    });
+    return html;
+  }
+
+  function commentPanelHTML(domId,item){
+    const n=item.comments.length;
+    const thread=n===0?'<p class="tk-no-comments">No comments yet on this metric.</p>':
+      item.comments.map(c=>`<div class="tk-comment-item">
+          <div class="tk-comment-item-header"><span class="tk-comment-item-name">${escHtml(c.name||'Anonymous')}</span><span class="tk-comment-item-time">${formatDate(c.created_at)}</span></div>
+          <p class="tk-comment-item-text">${escHtml(c.body)}</p></div>`).join('');
+    return `<div class="tk-comment-thread">${thread}</div>
+      <div class="tk-comment-form">
+        <textarea id="tk-txt-${domId}" rows="2" placeholder="Add a comment on this metric..."></textarea>
+        <div class="tk-comment-form-row">
+          <input type="text" id="tk-name-${domId}" placeholder="Your name (optional)">
+          <button class="tk-comment-post-btn" data-role="comment-post">Post</button>
+        </div>
+        <div class="tk-comment-status" data-role="comment-status"></div>
+      </div>`;
+  }
+
+  function renderCard(section,metric,item){
+    const domId=`${section.key}-${metric.id}`;
+    const n=item.comments.length;
+    const card=document.createElement('div');
+    card.className='m-card';
+    card.id='card-'+domId;
+    card.dataset.metric=metric.id;
+    card.innerHTML=`
+      <div class="m-top">
+        <div>
+          <div class="m-name">${escHtml(metric.label)}</div>
+          ${metric.note?`<div class="m-note">${escHtml(metric.note)}</div>`:''}
+        </div>
+        <div class="tk-card-controls">
+          <button class="tk-icon-btn" data-role="edit-toggle" title="Edit values" aria-label="Edit values">${ICON_EDIT}</button>
+          <button class="tk-icon-btn ${n>0?'has-comments':''}" data-role="comment-toggle" title="Comments" aria-label="Comments">${ICON_COMMENT}${n>0?`<span class="tk-badge">${n}</span>`:''}</button>
+        </div>
+      </div>
+      <div class="m-status">
+        <span class="tk-status-label">Status</span>
+        <select class="tk-status-select ${statusClass(item.status)}" data-role="status">
+          ${STATUS_OPTIONS.map(o=>`<option value="${o}" ${o===item.status?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+      <div class="month-row" style="--cols:${colCount(metric)}">${monthRowHTML(metric,item)}</div>
+      <div class="month-edit-row" style="--cols:${colCount(metric)}">${monthEditHTML(metric,item)}</div>
+      <div class="tk-edit-actions">
+        <button class="tk-edit-save" data-role="edit-save">Save</button>
+        <button class="tk-edit-cancel" data-role="edit-cancel">Cancel</button>
+      </div>
+      <div class="tk-comment-panel" id="tk-panel-${domId}">${commentPanelHTML(domId,item)}</div>`;
+
+    // edit
+    card.querySelector('[data-role="edit-toggle"]').addEventListener('click',()=>{
+      card.classList.toggle('editing');
+      if(card.classList.contains('editing')){
+        const first=card.querySelector('.month-edit-row input:not([disabled])');
+        if(first) first.focus();
+      }
+    });
+    const unlock=card.querySelector('[data-role="base-unlock"]');
+    if(unlock) unlock.addEventListener('click',()=>{
+      if(!confirm('The baseline is fixed so progress is always measured against the same starting point. Only change it to correct an error. Continue?')) return;
+      card.querySelectorAll('[data-role="base-cell"] input').forEach(i=>i.disabled=false);
+      card.querySelectorAll('[data-role="base-unlock"]').forEach(b=>b.remove());
+    });
+    card.querySelector('[data-role="edit-cancel"]').addEventListener('click',()=>{
+      card.querySelector('.month-edit-row').innerHTML=monthEditHTML(metric,item);
+      rewireUnlock(card);
+      card.classList.remove('editing');
+    });
+    card.querySelector('[data-role="edit-save"]').addEventListener('click',async e=>{
+      const btn=e.currentTarget;
+      const changed={};
+      card.querySelectorAll('.month-edit-row input[data-field]').forEach(inp=>{
+        if(inp.disabled) return;
+        const k=inp.dataset.field, v=inp.value.trim();
+        if(v!==String((item.fields||{})[k]||'')) changed[k]=v;
+      });
+      if(Object.keys(changed).length===0){ card.classList.remove('editing'); return; }
+      btn.disabled=true; btn.textContent='Saving…';
+      try{
+        await pushEvent(section.key,metric.id,'Team',{op:'upsert',fields:changed});
+        await reload();
+      }catch(err){
+        alert('Could not save — check your connection and try again.');
+        btn.disabled=false; btn.textContent='Save';
+      }
+    });
+
+    // status
+    card.querySelector('[data-role="status"]').addEventListener('change',async e=>{
+      const s=e.target.value;
+      e.target.className='tk-status-select '+statusClass(s);
+      try{ await pushEvent(section.key,metric.id,'Team',{op:'status',status:s}); await reload(); }
+      catch(err){ alert('Could not save status — check your connection.'); }
+    });
+
+    // comments
+    card.querySelector('[data-role="comment-toggle"]').addEventListener('click',()=>{
+      const p=card.querySelector('.tk-comment-panel');
+      p.classList.toggle('open');
+      if(p.classList.contains('open')) setTimeout(()=>{ const t=document.getElementById(`tk-txt-${domId}`); if(t) t.focus(); },50);
+    });
+    card.querySelector('[data-role="comment-post"]').addEventListener('click',async e=>{
+      const btn=e.currentTarget;
+      const txt=document.getElementById(`tk-txt-${domId}`);
+      const nameEl=document.getElementById(`tk-name-${domId}`);
+      const st=card.querySelector('[data-role="comment-status"]');
+      const body=txt.value.trim();
+      if(!body){ st.textContent='Please write something first.'; st.style.color='var(--bad-ink)'; return; }
+      btn.disabled=true; st.textContent='Posting...'; st.style.color='var(--muted)';
+      try{
+        await pushEvent(section.key,metric.id,nameEl.value.trim()||'Anonymous',{op:'comment',text:body});
+        await reload(domId);
+      }catch(err){
+        st.textContent='Failed to post. Please try again.'; st.style.color='var(--bad-ink)'; btn.disabled=false;
+      }
+    });
+    return card;
+  }
+
+  function rewireUnlock(card){
+    const unlock=card.querySelector('[data-role="base-unlock"]');
+    if(unlock) unlock.addEventListener('click',()=>{
+      if(!confirm('The baseline is fixed so progress is always measured against the same starting point. Only change it to correct an error. Continue?')) return;
+      card.querySelectorAll('[data-role="base-cell"] input').forEach(i=>i.disabled=false);
+      card.querySelectorAll('[data-role="base-unlock"]').forEach(b=>b.remove());
+    });
+  }
+
+  function renderNav(){
+    const links=SECTIONS.map(s=>`<a href="#sec-${s.key}">${escHtml(s.nav)}</a>`).join('');
+    document.getElementById('navLinks').innerHTML=links;
+    document.getElementById('navMobile').innerHTML=SECTIONS.map(s=>`<a href="#sec-${s.key}" onclick="toggleMenu()">${s.num} | ${escHtml(s.title)}</a>`).join('');
+  }
+
+  function renderOverall(){
+    const st=buildState(ALL_EVENTS,'overview',[{id:'main',fields:{},status:'Not Yet Assessed'}]).main;
+    const sel=document.getElementById('overallStatus');
+    sel.innerHTML=OVERALL_OPTIONS.map(o=>`<option value="${o}" ${o===st.status?'selected':''}>${o}</option>`).join('');
+    sel.className='overall-select ov-'+slug(st.status);
+  }
+
+  function renderLastUpdated(){
+    const el=document.getElementById('lastUpdated');
+    if(!LOADED){ el.textContent='Loading…'; return; }
+    if(!CONNECTED){ el.textContent='Not connected'; return; }
+    const times=(ALL_EVENTS||[]).map(e=>e.created_at).filter(Boolean).sort();
+    el.textContent=times.length?formatDate(times[times.length-1]):'No updates yet';
+  }
+
+  function renderAll(){
+    const root=document.getElementById('scoreRoot');
+    root.innerHTML='';
+    SECTIONS.forEach(section=>{
+      const state=buildState(ALL_EVENTS,section.key,seedFor(section));
+      const wrap=document.createElement('div');
+      wrap.className='section'+(section.primary?' primary':'');
+      wrap.id='sec-'+section.key;
+      wrap.innerHTML=`<div class="content">
+          <div class="section-header">
+            <div class="section-title"><span class="accent">${section.num} |</span> ${escHtml(section.title)}</div>
+            <div class="section-answers">Answers: ${escHtml(section.answers)}</div>
+          </div>
+          <div data-role="groups"></div>
+        </div>`;
+      const groupsEl=wrap.querySelector('[data-role="groups"]');
+      section.groups.forEach(g=>{
+        if(g.title){
+          const h=document.createElement('div');
+          h.className='subgroup-title';
+          h.textContent=g.title;
+          groupsEl.appendChild(h);
+        }
+        const list=document.createElement('div');
+        list.className='metric-list';
+        g.metrics.forEach(m=>list.appendChild(renderCard(section,m,state[m.id])));
+        groupsEl.appendChild(list);
+      });
+      root.appendChild(wrap);
+    });
+    renderOverall();
+    renderLastUpdated();
+  }
+
+  async function reload(reopenDomId){
+    const openPanels=[...document.querySelectorAll('.tk-comment-panel.open')].map(p=>p.id);
+    const events=await fetchEvents();
+    CONNECTED=events!==null;
+    LOADED=true;
+    if(CONNECTED) ALL_EVENTS=events;
+    document.getElementById('connBanner').classList.toggle('show',!CONNECTED);
+    renderAll();
+    openPanels.forEach(id=>{ const p=document.getElementById(id); if(p) p.classList.add('open'); });
+    if(reopenDomId){ const p=document.getElementById('tk-panel-'+reopenDomId); if(p) p.classList.add('open'); }
+  }
+
+  document.getElementById('overallStatus').addEventListener('change',async e=>{
+    const s=e.target.value;
+    e.target.className='overall-select ov-'+slug(s);
+    try{ await pushEvent('overview','main','Team',{op:'status',status:s}); await reload(); }
+    catch(err){ alert('Could not save overall status — check your connection.'); }
+  });
+
+  renderNav();
+  renderAll();
+  reload();
+</script>
+</body>
+</html>
